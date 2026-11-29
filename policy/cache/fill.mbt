@@ -103,7 +103,7 @@ pub fn CacheFill::prepare(
         () => {
           let data = @buffer.Buffer(capacity=self.size)
           for chunk in chunks {
-            data.write_bytes(chunk)
+            data.write_bytesview(chunk)
           }
           data.to_bytes()
         },

@@ -8,5 +8,4 @@ options(
     "moonbitlang/core/async",
     "moonbitlang/core/async/io",
   ],
-  "is-main": false,
 )

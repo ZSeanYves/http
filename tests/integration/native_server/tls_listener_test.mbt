@@ -4,7 +4,7 @@ async fn unused_tcp_endpoint() -> @types.Endpoint {
   let endpoint = @types.Endpoint::new(
     "tcp",
     "127.0.0.1",
-    reservation.addr.port.to_int(),
+    reservation.local_addr().port.to_int(),
   ).unwrap()
   reservation.close()
   endpoint
@@ -307,7 +307,7 @@ async test "occupied TCP bind preserves the host error and operation" {
   let endpoint = @types.Endpoint::new(
     "tcp",
     "127.0.0.1",
-    occupied.addr.port.to_int(),
+    occupied.local_addr().port.to_int(),
   ).unwrap()
   match
     @server.NativeTcpListener::bind(

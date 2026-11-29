@@ -7,7 +7,7 @@ async fn[B : @body.Body] serve_cleartext(
     @socket.Addr::parse("127.0.0.1:" + port.to_string()),
     reuse_addr=true,
   )
-  server.run_forever(async fn(connection, _address) {
+  server.run_forever(async fn(connection) {
     @service.serve_auto_connection(connection, connection, handler) catch {
       error => println("connection error: \{error}")
     }

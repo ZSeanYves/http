@@ -32,9 +32,9 @@ fn join_request_cookies(headers : @types.HeaderMap) -> Unit {
   let joined = @buffer.Buffer()
   for i, cookie in cookies {
     if i > 0 {
-      joined.write_bytes(b"; ")
+      joined.write_bytesview(b"; ")
     }
-    joined.write_bytes(cookie.bytes)
+    joined.write_bytesview(cookie.bytes)
   }
   headers.set(
     @types.HeaderName::parse("cookie").unwrap(),

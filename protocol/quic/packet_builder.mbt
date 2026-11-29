@@ -247,13 +247,13 @@ fn quic_long_layout(
   let prefix = Buffer()
   prefix.write_byte((0xc0 | (packet_type << 4)).to_byte())
   prefix.write_int_be(options.version)
-  prefix.write_bytes(quic_builder_cid(options.destination))
-  prefix.write_bytes(quic_builder_cid(options.source))
+  prefix.write_bytesview(quic_builder_cid(options.destination))
+  prefix.write_bytesview(quic_builder_cid(options.source))
   if packet_type == 0 {
-    prefix.write_bytes(
+    prefix.write_bytesview(
       QuicVarInt::{ value: options.token.length().to_int64(), }.encode(),
     )
-    prefix.write_bytes(options.token)
+    prefix.write_bytesview(options.token)
   }
   let padding = match
     quic_builder_padding(
@@ -267,7 +267,7 @@ fn quic_long_layout(
     Err(error) => return Err(error)
   }
   let length = options.packet_number_length + payload.length() + padding + 16
-  prefix.write_bytes(QuicVarInt::{ value: length.to_int64(), }.encode())
+  prefix.write_bytesview(QuicVarInt::{ value: length.to_int64(), }.encode())
   Ok({
     prefix: prefix.to_bytes(),
     number: options.packet_number,

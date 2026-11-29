@@ -17,7 +17,7 @@
 
 ## 安装与使用
 
-本页对应源码版本 `0.9.1`。在 MoonBit 项目中运行以下命令，从 Mooncakes 安装已发布版本。
+`0.9.2` 使用 MoonBit `1.0.0-rc1` 的套接字接口。在 MoonBit 项目中运行以下命令，从 Mooncakes 安装已发布版本。
 
 ```sh
 moon add ZSeanYves/http

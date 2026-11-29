@@ -17,7 +17,7 @@ A streaming HTTP library for MoonBit with support for HTTP/1.0, HTTP/1.1, HTTP/2
 
 ## Installation and usage
 
-This guide covers source version `0.9.1`. To install the published module from Mooncakes, run
+Version `0.9.2` uses the socket APIs in MoonBit `1.0.0-rc1`. To install the published module from Mooncakes, run
 
 ```sh
 moon add ZSeanYves/http

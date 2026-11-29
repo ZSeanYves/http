@@ -5,7 +5,7 @@ async test "native HTTP/3 scope: handshake timeout releases the pending UDP rece
   let endpoint = @types.Endpoint::new(
     "udp",
     "127.0.0.1",
-    silent.addr.port.to_int(),
+    silent.local_addr().port.to_int(),
   ).unwrap()
   let mut called = false
   let timed_out = try {
@@ -32,7 +32,7 @@ async test "HTTP/3 tries the next UDP address after a silent handshake" {
   let endpoint = @types.Endpoint::new(
     "udp",
     "route.test",
-    silent.addr.port.to_int(),
+    silent.local_addr().port.to_int(),
   ).unwrap()
   let resolver = @transport.StaticResolver::new([
     (
@@ -84,7 +84,7 @@ async test "a partial HTTP/1 response survives the continue timeout on a pooled 
       @async.with_timeout(5000, async fn() {
         @async.with_task_group(async fn(group) {
           group.spawn_bg(async fn() {
-            let (peer, _) = listener.accept()
+            let peer = listener.accept()
             defer peer.close()
             let head = peer.read_until(b"\r\n\r\n").unwrap()
             assert_true(@utf8.decode(head).contains("expect: 100-continue"))
@@ -102,7 +102,9 @@ async test "a partial HTTP/1 response survives the continue timeout on a pooled 
             http_method: Post,
             version: Http11,
             headers,
-            uri: @types.Uri::parse("http://" + listener.addr.to_string() + "/").unwrap(),
+            uri: @types.Uri::parse(
+              "http://" + listener.local_addr().to_string() + "/",
+            ).unwrap(),
             body: @client_api.Upload::bytes(b"data"),
           }
           let response = client.send(request)
@@ -129,7 +131,9 @@ async test "a partial HTTP/1 response survives the continue timeout on a pooled 
 async test "disabling the H3 handshake timeout leaves the total deadline in control" {
   let silent = @socket.UdpServer(Addr(@socket.IpAddr::v4(0x7f000001U), 0))
   defer silent.close()
-  let uri = @types.Uri::parse("https://" + silent.addr.to_string() + "/").unwrap()
+  let uri = @types.Uri::parse(
+    "https://" + silent.local_addr().to_string() + "/",
+  ).unwrap()
   let options = @client_api.RequestOptions::defaults()
   @client.with_client(
     async fn(client) {

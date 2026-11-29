@@ -144,7 +144,7 @@ pub impl @server_api.Listener for NativeTcpListener with fn accept(self) {
   if self.closed {
     return Ok(None)
   }
-  let (tcp, peer) = self.server.accept() catch {
+  let tcp = self.server.accept() catch {
     error =>
       return if self.closed {
         Ok(None)
@@ -152,7 +152,7 @@ pub impl @server_api.Listener for NativeTcpListener with fn accept(self) {
         Err(ListenerIo(@transport_native.translate_io_error(Accept, error)))
       }
   }
-  let endpoint = match peer_endpoint(peer) {
+  let endpoint = match peer_endpoint(tcp.remote_addr()) {
     Ok(value) => value
     Err(error) => {
       tcp.close()

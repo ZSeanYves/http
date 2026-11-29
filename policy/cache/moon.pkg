@@ -4,7 +4,3 @@ import {
   "moonbitlang/core/encoding/utf8",
   "ZSeanYves/http/core/types",
 }
-
-options(
-  "is-main": false,
-)

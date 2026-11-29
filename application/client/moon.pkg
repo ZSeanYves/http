@@ -24,5 +24,4 @@ options(
     "moonbitlang/core/async",
     "moonbitlang/core/async/cond_var",
   ],
-  "is-main": false,
 )

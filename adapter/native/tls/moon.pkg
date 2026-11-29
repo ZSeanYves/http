@@ -11,5 +11,4 @@ supported_targets = "+native"
 options(
   "allow-experimental-packages": [ "moonbitlang/core/async" ],
   "native-stub": [ "openssl_stub.c", "quic_tls_stub.c" ],
-  "is-main": false,
 )

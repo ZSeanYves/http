@@ -13,7 +13,7 @@ fn QuicFrameWriter::put(
   if data.length() > self.limits.max_frame_payload - self.output.length() {
     raise LimitExceeded("encoded QUIC payload", self.limits.max_frame_payload)
   }
-  self.output.write_bytes(data)
+  self.output.write_bytesview(data)
 }
 
 ///|

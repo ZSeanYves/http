@@ -11,5 +11,4 @@ options(
     "moonbitlang/core/async/aqueue",
     "moonbitlang/core/async/io",
   ],
-  "is-main": false,
 )

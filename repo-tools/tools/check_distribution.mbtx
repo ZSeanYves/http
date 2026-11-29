@@ -156,7 +156,7 @@ async fn main {
     ]).split("\u{0}") {
     let path = entry.to_owned()
     if !path.is_empty() && included(path, includes, excludes) {
-      expected.add(path)
+      expected.insert(path)
     }
   }
   for path in required {
@@ -200,7 +200,7 @@ async fn main {
     guard !actual.contains(path) else {
       fail("duplicate archive member: \{path}")
     }
-    actual.add(path)
+    actual.insert(path)
     paths.push(path)
   }
   for path in expected {

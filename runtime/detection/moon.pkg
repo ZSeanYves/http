@@ -2,7 +2,3 @@ import {
   "moonbitlang/core/debug",
   "ZSeanYves/http/core/types",
 }
-
-options(
-  "is-main": false,
-)

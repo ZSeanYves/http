@@ -32,7 +32,8 @@ jobs:
       - name: Setup MoonBit
         uses: hustcer/setup-moonbit@618b32d610fecdbe9069cefcc01b7bcdb03ede29 # v1.26
         with:
-          version: 0.10.22+124d61d05
+          version: 1.0.0-rc1+3c0520448
+          core-version: 1.0.0-rc1+3c0520448
 
       - name: Update package registry
         run: moon update
@@ -137,7 +138,8 @@ jobs:
         name: Setup MoonBit
         uses: hustcer/setup-moonbit@618b32d610fecdbe9069cefcc01b7bcdb03ede29 # v1.26
         with:
-          version: 0.10.22+124d61d05
+          version: 1.0.0-rc1+3c0520448
+          core-version: 1.0.0-rc1+3c0520448
 
       - &registry-update
         name: Update package registry

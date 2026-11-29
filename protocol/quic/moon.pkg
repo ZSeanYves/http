@@ -10,7 +10,3 @@ import {
   "ZSeanYves/http/protocol/tls",
   "ZSeanYves/http/internal/packet_crypto",
 }
-
-options(
-  "is-main": false,
-)

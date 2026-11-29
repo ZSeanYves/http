@@ -52,7 +52,7 @@ fn QuicConnection::receive_stream(
   }
   if implied > 0L {
     while incoming.next_id < id {
-      incoming.implicit.add(incoming.next_id)
+      incoming.implicit.insert(incoming.next_id)
       incoming.next_id += 4L
     }
     incoming.next_id = id + 4L

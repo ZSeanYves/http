@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- Updated package manifests and standard library calls for MoonBit 1.0.0-rc1.
+
 ## 0.9.1
 
 - Updated the English and Chinese package guides and the Native HTTPS quick start. The public API is unchanged from 0.9.0.

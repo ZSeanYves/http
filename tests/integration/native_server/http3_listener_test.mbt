@@ -516,9 +516,11 @@ async test "HTTP/3 continues one upload across a loopback UDP port rebind" {
     defer first.close()
     let second = @socket.UdpServer(loopback)
     defer second.close()
-    assert_true(first.addr != second.addr)
+    assert_true(first.local_addr() != second.local_addr())
     let target = @socket.Addr::parse(endpoint.authority())
-    let uri = @types.Uri::parse("https://" + front.addr.to_string() + "/").unwrap()
+    let uri = @types.Uri::parse(
+      "https://" + front.local_addr().to_string() + "/",
+    ).unwrap()
     let supervisor = @server_api.ServerSupervisor::new().unwrap()
     let mut peer = None
     let mut rebound = false

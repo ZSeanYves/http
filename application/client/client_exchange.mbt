@@ -267,7 +267,7 @@ fn ClientExchange::refresh_in_background(
     headers.remove(@types.HeaderName::parse(name).unwrap())
   }
   headers.append_string("cache-control", "no-cache").unwrap()
-  client.refreshing.add(key)
+  client.refreshing.insert(key)
   client.group.spawn_bg(
     async fn() {
       defer client.refreshing.remove(key)

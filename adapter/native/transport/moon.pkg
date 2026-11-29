@@ -21,5 +21,4 @@ options(
     "moonbitlang/core/async/socket",
     "moonbitlang/core/async/types",
   ],
-  "is-main": false,
 )

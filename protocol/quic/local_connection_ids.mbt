@@ -191,8 +191,8 @@ fn QuicDatagramDriver::advertise_local_cid(
     Ok(packet) => {
       if fresh {
         ids.active.push(spare)
-        ids.issued.add(spare.id.bytes())
-        ids.tokens.add(spare.reset_token)
+        ids.issued.insert(spare.id.bytes())
+        ids.tokens.insert(spare.reset_token)
         ids.pending = None
       }
       ids.floor = floor

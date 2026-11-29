@@ -46,19 +46,19 @@ async fn handshake_pair(
   let endpoint = @types.Endpoint::new(
     "tcp",
     "127.0.0.1",
-    listener.addr.port.to_int(),
+    listener.local_addr().port.to_int(),
   ).unwrap()
   let provider = @tls_native.NativeTlsProvider::new(allow_system_roots~)
   @async.with_timeout(5000, async fn() {
     @async_support.with_group_result(async fn(group) {
       let server_task = group.spawn(async fn() {
-        let (tcp, _) = listener.accept()
+        let tcp = listener.accept()
         provider.server_handshake(
           test_tcp_stream(tcp, endpoint),
           server_options,
         )
       })
-      let tcp = @socket.Tcp::connect(listener.addr)
+      let tcp = @socket.Tcp::connect(listener.local_addr())
       let client_result = provider.client_handshake(
         test_tcp_stream(tcp, endpoint),
         client_options,

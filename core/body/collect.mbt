@@ -28,7 +28,7 @@ pub async fn[B : Body] collect(
           if chunk.length() > max_bytes - data.length() {
             raise BodyLimitExceeded(limit=max_bytes)
           }
-          data.write_bytes(chunk)
+          data.write_bytesview(chunk)
         }
         Trailers(value) => trailers = Some(value)
       }

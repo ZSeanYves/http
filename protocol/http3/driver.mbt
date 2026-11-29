@@ -507,7 +507,7 @@ fn Http3Driver::receive_fragment(
   }
   if fin {
     if self.blocked_frames.get(stream_id) is Some(_) {
-      self.pending_fin.add(stream_id)
+      self.pending_fin.insert(stream_id)
     } else {
       match self.connection.finish_request_stream(stream_id) {
         Ok(_) => output.push(Event(H3MessageFinished(stream_id)))

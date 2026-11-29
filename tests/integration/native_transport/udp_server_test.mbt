@@ -4,7 +4,7 @@ async fn unused_udp_endpoint() -> @types.Endpoint {
   let endpoint = @types.Endpoint::new(
     "udp",
     "127.0.0.1",
-    reservation.addr.port.to_int(),
+    reservation.local_addr().port.to_int(),
   ).unwrap()
   reservation.close()
   endpoint

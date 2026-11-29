@@ -3,7 +3,3 @@ import {
   "moonbitlang/core/encoding/utf8",
   "ZSeanYves/http/internal/packet_crypto",
 }
-
-options(
-  "is-main": false,
-)

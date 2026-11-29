@@ -4,7 +4,7 @@ async test "native TCP: refused connections preserve errno with and without a de
   let endpoint = @types.Endpoint::new(
     "tcp",
     "127.0.0.1",
-    reservation.addr.port.to_int(),
+    reservation.local_addr().port.to_int(),
   ).unwrap()
   reservation.close()
   for timeout_ms in [Some(5000), None] {
@@ -36,7 +36,7 @@ async test "native TCP: an actual idle deadline is a receive timeout and closes 
   let endpoint = @types.Endpoint::new(
     "tcp",
     "127.0.0.1",
-    listener.addr.port.to_int(),
+    listener.local_addr().port.to_int(),
   ).unwrap()
   let connection = @transport.TcpConnector::new()
     .connect(endpoint, {
@@ -45,7 +45,7 @@ async test "native TCP: an actual idle deadline is a receive timeout and closes 
     })
     .unwrap()
   defer connection.close()
-  let (peer, _) = listener.accept()
+  let peer = listener.accept()
   defer peer.close()
   assert_eq(connection.read(1), Err(Timeout(Receive)))
   assert_true(connection.is_closed())
@@ -59,7 +59,7 @@ async test "native TCP: caller cancellation remains distinct from an idle timeou
     let endpoint = @types.Endpoint::new(
       "tcp",
       "127.0.0.1",
-      listener.addr.port.to_int(),
+      listener.local_addr().port.to_int(),
     ).unwrap()
     let connection = @transport.TcpConnector::new()
       .connect(endpoint, {
@@ -68,7 +68,7 @@ async test "native TCP: caller cancellation remains distinct from an idle timeou
       })
       .unwrap()
     defer connection.close()
-    let (peer, _) = listener.accept()
+    let peer = listener.accept()
     defer peer.close()
     let observed : Ref[Result[Bytes?, @transport_api.TransportError]?] = Ref(
       None,

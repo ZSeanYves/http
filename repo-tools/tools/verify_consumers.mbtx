@@ -93,7 +93,7 @@ async fn main {
   let sha = run(root,"git",["rev-parse","HEAD"]).trim().to_owned()
   let temp = @fs.tmpdir(prefix="moonbithttp-fresh-consumers")
   defer @fs.rmdir(temp,recursive=true)
-  let stable_version = "0.9.0"
+  let stable_version = "0.9.1"
   let evidence = @json.parse(@fs.read_file(root + "/_build/evidence/release/" + sha + "/evidence.json").text())
   guard evidence is {"git_revision": String(frozen_sha), "version": String(version),
     "archive": String(archive_path), "sha256": String(digest), ..} && sha == frozen_sha

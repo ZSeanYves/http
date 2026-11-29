@@ -150,7 +150,7 @@ async fn main {
       }
       guard packages.contains(edge.target) else { fail("missing local package: \{package_name} -> \{edge.target}") }
       check_edge(edge, native_only)
-      edges.add(edge.source + " " + edge.kind + " " + edge.target)
+      edges.insert(edge.source + " " + edge.kind + " " + edge.target)
     }
   }
   let imports = edges.iter().to_array()

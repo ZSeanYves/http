@@ -58,7 +58,7 @@ async fn main {
   let expected = inventory([], target)
   for row in expected {
     let (group, path) = classify(row)
-    selections[group].add(path)
+    selections[group].insert(path)
   }
   if suite == "verify" {
     let combined : Array[String] = []

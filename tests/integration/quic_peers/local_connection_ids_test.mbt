@@ -9,7 +9,7 @@ test "lost local CID rotation preserves the old route until peer retirement" {
   .enable_connection_id_issuance(
     @test_support.ZeroEntropy::new(),
     reserve=cid => {
-      routes.add(cid.bytes())
+      routes.insert(cid.bytes())
       true
     },
     release=cid => {
@@ -122,7 +122,7 @@ test "blocked issuance rolls back routing, retains entropy and replenishes a ret
       if routes.contains(cid.bytes()) {
         return false
       }
-      routes.add(cid.bytes())
+      routes.insert(cid.bytes())
       true
     },
     release=cid => routes.remove(cid.bytes()),

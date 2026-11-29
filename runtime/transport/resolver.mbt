@@ -90,7 +90,7 @@ pub async fn resolve_endpoints(
   let seen : Set[String] = Set([])
   for index in 0..<addresses.length().min(options.max_results) {
     let address = addresses[index]
-    if seen.add_and_check(address.value()) {
+    if seen.insert_and_check(address.value()) {
       candidates.push(endpoint.with_address(address))
     }
   }

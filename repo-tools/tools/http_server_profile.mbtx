@@ -68,7 +68,7 @@ async fn main {
   }
   let service = source + "/runtime/service/"
   run("cp", [inputs + "/counters.c", service + "r4_profile.c"])
-  change(service + "moon.pkg", "  \"is-main\": false,", "  \"native-stub\": [\"r4_profile.c\"],\n  \"is-main\": false,")
+  change(service + "moon.pkg", "options(\n", "options(\n  \"native-stub\": [\"r4_profile.c\"],\n")
   let body = service + "http2_body.mbt"
   change(body, "      lock.acquire()", "      if !lock.try_acquire() {\n        let start = profile_clock()\n        lock.acquire()\n        profile_locked(start)\n      }")
   change(body, "        write(\n", "        profile_write()\n        write(\n")

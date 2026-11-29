@@ -379,7 +379,7 @@ fn QuicRecovery::record_sent(
   probe~ : Bool = false,
 ) -> Unit {
   if probe {
-    self.probe_numbers.add((packet.space, packet.number))
+    self.probe_numbers.insert((packet.space, packet.number))
   }
   if in_flight || packet.retransmittable {
     self.sent.push(packet)
@@ -390,7 +390,7 @@ fn QuicRecovery::record_sent(
     )
   }
   if in_flight && !packet.ack_eliciting {
-    self.padded_non_eliciting.add((packet.space, packet.number))
+    self.padded_non_eliciting.insert((packet.space, packet.number))
   }
   if in_flight {
     self.bytes_in_flight += packet.bytes.to_int64()

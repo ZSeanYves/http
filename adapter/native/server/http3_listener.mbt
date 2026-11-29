@@ -26,7 +26,7 @@ fn H3PeerSocket::reserve_route(
     ) {
     return false
   }
-  self.owned.add(bytes)
+  self.owned.insert(bytes)
   self.routes[bytes] = self
   true
 }

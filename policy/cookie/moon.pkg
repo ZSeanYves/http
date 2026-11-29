@@ -6,7 +6,3 @@ import {
 }
 
 supported_targets = "js+native+wasm+wasm-gc"
-
-options(
-  "is-main": false,
-)

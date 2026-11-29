@@ -22,13 +22,13 @@ async fn check_log(path : String, observe : (String) -> Unit raise) -> String {
     let mut start = 0
     for index in 0..<chunk.length() {
       if chunk[index] == b'\n' {
-        line.write_bytes(chunk[start:index])
+        line.write_bytesview(chunk[start:index])
         observe(@utf8.decode(line.to_bytes()))
         line.reset()
         start = index + 1
       }
     }
-    line.write_bytes(chunk[start:])
+    line.write_bytesview(chunk[start:])
   }
   if !line.is_empty() { observe(@utf8.decode(line.to_bytes())) }
   @crypto.bytes_to_hex_string(digest.finalize())
