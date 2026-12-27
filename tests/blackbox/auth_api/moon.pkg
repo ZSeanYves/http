@@ -1,6 +1,0 @@
-import {
-  "ZSeanYves/http/core/types",
-  "ZSeanYves/http/policy/auth",
-} for "test"
-
-supported_targets = "js+native+wasm+wasm-gc"

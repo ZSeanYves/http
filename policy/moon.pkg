@@ -1,0 +1,17 @@
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/internal/params",
+  "ZSeanYves/http/stream",
+  "ZSeanYves/http/content",
+  "moonbitlang/core/async",
+  "moonbitlang/core/random",
+  "moonbitlang/core/encoding/ascii",
+}
+
+import {
+  "moonbitlang/core/test",
+} for "test"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)

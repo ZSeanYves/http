@@ -1,0 +1,52 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/h1"
+
+import {
+  "ZSeanYves/http",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn persistent(@http.Version, @http.Headers, Framing) -> Bool
+
+// Errors
+
+// Types and methods
+type Decoder
+pub fn Decoder::feed(Self, BytesView) -> Unit raise @http.HttpError
+pub fn Decoder::finish_input(Self) -> Unit
+pub fn Decoder::next(Self) -> Event? raise @http.HttpError
+pub fn Decoder::remainder(Self) -> BytesView raise @http.HttpError
+pub fn Decoder::request(limits? : @http.Limits, scheme? : String) -> Self
+pub fn Decoder::response(String, limits? : @http.Limits) -> Self
+
+pub struct Encoder {
+  head : Bytes
+  framing : Framing
+  // private fields
+}
+pub fn Encoder::data(Self, BytesView) -> BytesView raise @http.HttpError
+pub fn Encoder::finish(Self, trailers? : @http.Headers) -> Bytes raise @http.HttpError
+pub fn Encoder::request(@http.Request, length? : Int64, streaming? : Bool) -> Self raise @http.HttpError
+pub fn Encoder::response(@http.Response, String, length? : Int64, reason? : String) -> Self raise @http.HttpError
+
+pub(all) enum Event {
+  Request(@http.Request, Framing)
+  Response(@http.Response, Framing)
+  Data(BytesView)
+  Trailers(@http.Headers)
+  End
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Framing {
+  NoBody
+  Fixed(Int64)
+  Chunked
+  UntilClose
+  Switch
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,61 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/pack"
+
+import {
+  "ZSeanYves/http",
+}
+
+// Values
+pub fn huffman_decode(BytesView, max_bytes? : Int32) -> Bytes raise @http.HttpError
+
+pub fn huffman_encode(BytesView) -> Bytes
+
+// Errors
+
+// Types and methods
+pub(all) enum Decoded {
+  Blocked(Int64)
+  Ready(Array[Field], acknowledge~ : Bool)
+}
+
+pub(all) enum Feedback {
+  Acknowledge(Int64)
+  Cancel(Int64)
+  Increment(Int64)
+}
+pub fn Feedback::encode(Self) -> Bytes raise @http.HttpError
+
+#derive(Eq)
+pub(all) struct Field {
+  name : Bytes
+  value : Bytes
+  sensitive : Bool
+}
+pub fn Field::Field(Bytes, Bytes, sensitive? : Bool) -> Self
+
+type HpackDecoder
+pub fn HpackDecoder::HpackDecoder(limits? : @http.Limits) -> Self
+pub fn HpackDecoder::decode(Self, BytesView) -> Array[Field] raise @http.HttpError
+pub fn HpackDecoder::set_limit(Self, Int32) -> Unit raise @http.HttpError
+
+type HpackEncoder
+pub fn HpackEncoder::HpackEncoder(huffman? : Bool) -> Self
+pub fn HpackEncoder::encode(Self, ArrayView[Field]) -> Bytes
+pub fn HpackEncoder::set_limit(Self, Int32) -> Unit raise @http.HttpError
+
+type QpackDecoder
+pub fn QpackDecoder::QpackDecoder(capacity? : Int32, limits? : @http.Limits) -> Self raise @http.HttpError
+pub fn QpackDecoder::decode(Self, BytesView) -> Decoded raise @http.HttpError
+pub fn QpackDecoder::insert_count(Self) -> Int64
+pub fn QpackDecoder::instruction(Self, BytesView) -> Int32 raise @http.HttpError
+
+type QpackEncoder
+pub fn QpackEncoder::QpackEncoder(capacity? : Int32, huffman? : Bool) -> Self raise @http.HttpError
+pub fn QpackEncoder::encode(Self, Int64, ArrayView[Field]) -> Bytes raise @http.HttpError
+pub fn QpackEncoder::insert(Self, Field) -> Bytes raise @http.HttpError
+pub fn QpackEncoder::instruction(Self, BytesView) -> Int32 raise @http.HttpError
+pub fn QpackEncoder::resize(Self, Int32) -> Bytes raise @http.HttpError
+
+// Type aliases
+
+// Traits

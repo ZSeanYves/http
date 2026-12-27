@@ -1,0 +1,11 @@
+import {
+  "ZSeanYves/http",
+  "moonbitlang/core/deque",
+  "moonbitlang/core/buffer",
+}
+
+import {
+  "moonbitlang/core/bench",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/test",
+} for "test"

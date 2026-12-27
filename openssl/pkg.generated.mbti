@@ -1,0 +1,53 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/openssl"
+
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/stream",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror TlsError {
+  TlsError(String)
+}
+
+// Types and methods
+pub struct Context {
+  protocol : Protocol
+  server : Bool
+  // private fields
+}
+pub fn Context::client(protocol? : Protocol, ca_file? : String, cert_file? : String, key_file? : String, crl_file? : String, require_ocsp? : Bool) -> Self raise TlsError
+pub async fn Context::connect_quic(Self, @async.TaskGroup, @socket.Addr, host~ : String) -> @stream.Quic
+pub async fn Context::handshake(Self, @stream.Duplex, host? : String) -> Tls
+pub fn Context::listen_quic(Self, @async.TaskGroup, @socket.UdpServer) -> Listener raise TlsError
+pub fn Context::server(cert_file~ : String, key_file~ : String, protocol? : Protocol, client_ca? : String, crl_file? : String, ocsp_staple? : Bytes) -> Self raise TlsError
+
+type Listener
+pub async fn Listener::accept(Self) -> (async () -> @stream.Quic)
+pub fn Listener::close(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Protocol {
+  Auto
+  Http11
+  Http2
+  Http3
+}
+
+pub struct Tls {
+  version : @http.Version
+  io : @stream.Duplex
+  // private fields
+}
+pub async fn Tls::shutdown(Self) -> Unit
+
+// Type aliases
+
+// Traits

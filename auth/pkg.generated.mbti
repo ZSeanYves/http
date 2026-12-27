@@ -1,0 +1,33 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/auth"
+
+import {
+  "ZSeanYves/http",
+}
+
+// Values
+pub fn basic(String, String) -> @http.Field raise @http.HttpError
+
+pub fn bearer(String) -> @http.Field raise @http.HttpError
+
+// Errors
+
+// Types and methods
+pub struct Authorization {
+  field : @http.Field
+  // private fields
+}
+pub fn Authorization::verify(Self, StringView, entity? : BytesView) -> String? raise @http.HttpError
+
+pub struct Digest {
+  realm : String
+  nonce : String
+  stale : Bool
+  // private fields
+}
+pub fn Digest::authorize(Self, @http.Request, username~ : String, password~ : String, cnonce~ : String, nonce_count? : UInt32, entity? : BytesView) -> Authorization raise @http.HttpError
+pub fn Digest::parse(StringView) -> Self raise @http.HttpError
+
+// Type aliases
+
+// Traits

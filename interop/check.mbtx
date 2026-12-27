@@ -1,0 +1,189 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+async fn run(
+  program : String,
+  args : Array[String],
+  env~ : Map[String, String] = Map([]),
+) -> Unit {
+  ignore(
+    @process.Cmd(program, args, extra_env=env, accepted_exit_code=code => {
+      code == 0
+    }).run(),
+  )
+}
+
+///|
+async fn download(url : String, dest : String, expected : String) -> Unit {
+  run("curl", [
+    "--fail", "--location", "--silent", "--show-error", "--retry", "3", url, "-o",
+    dest,
+  ])
+  let hash = @hex.encode(@sha256.sum256(@fs.read_binary(dest)))
+  if hash != expected {
+    fail("SHA-256 mismatch for \{url}")
+  }
+}
+
+///|
+/// Generate a separate issuer for CRLs and OCSP. The server and client
+/// deliberately use the same short-lived leaf to test both verification roles.
+async fn issue(ssl : String, dir : String) -> Unit {
+  let empty = dir + "/empty.cnf"
+  let ca = dir + "/ca.pem"
+  let key = dir + "/ca.key"
+  let csr = dir + "/leaf.csr"
+  let leaf = dir + "/leaf.pem"
+  let index = dir + "/index"
+  let config = dir + "/issuer.cnf"
+  run(ssl, [
+    "req", "-new", "-x509", "-config", empty, "-days", "1", "-subj", "/CN=HTTP Test CA",
+    "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-noenc", "-addext",
+    "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,digitalSignature,keyCertSign,cRLSign",
+    "-keyout", key, "-out", ca,
+  ])
+  run(ssl, [
+    "req",
+    "-new",
+    "-config",
+    empty,
+    "-key",
+    dir + "/key.pem",
+    "-subj",
+    "/CN=localhost",
+    "-out",
+    csr,
+  ])
+  @fs.write_text(index, "")
+  @fs.write_text(dir + "/serial", "1000\n")
+  @fs.write_text(
+    config,
+    [
+      "[ca]",
+      "default_ca=issuer",
+      "[issuer]",
+      "database=" + index,
+      "serial=" + dir + "/serial",
+      "new_certs_dir=" + dir,
+      "certificate=" + ca,
+      "private_key=" + key,
+      "default_md=sha256",
+      "default_days=1",
+      "default_crl_days=1",
+      "policy=names",
+      "x509_extensions=ext",
+      "[names]",
+      "commonName=supplied",
+      "[ext]",
+      "basicConstraints=critical,CA:FALSE",
+      "keyUsage=critical,digitalSignature",
+      "extendedKeyUsage=serverAuth,clientAuth",
+      "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1",
+      "",
+    ].join("\n"),
+  )
+  let command = ["ca", "-batch", "-config", config]
+  run(ssl, [..command, "-notext", "-in", csr, "-out", leaf])
+  let status = [
+    "ocsp", "-index", index, "-rsigner", ca, "-rkey", key, "-CA", ca, "-issuer",
+    ca, "-no_nonce", "-ndays", "1",
+  ]
+  for
+    (name, args) in [
+      ("other", ["-serial", "0x1234"]),
+      ("default", ["-cert", leaf]),
+      ("invalid", ["-cert", leaf, "-badsig"]),
+    ] {
+    run(ssl, [..status, ..args, "-respout", dir + "/" + name + ".der"])
+  }
+  for name in ["good", "revoked"] {
+    if name == "revoked" {
+      run(ssl, [..command, "-revoke", leaf])
+    }
+    let base = dir + "/" + name
+    run(ssl, [..command, "-gencrl", "-out", base + ".crl"])
+    run(ssl, [..status, "-sha256", "-cert", leaf, "-respout", base + ".der"])
+  }
+}
+
+///|
+/// Fetch pinned tools on hosted runners. Local runs use the selected OpenSSL
+/// and only run h2spec when given its path as an argument.
+fn main {
+  let dir = "_build/interop-\{@env.now()}"
+  @fs.mkdir(dir, recursive=true, permission=0o700)
+  defer @fs.remove(dir, recursive=true)
+  let base = @fs.realpath(dir)
+  let env = Map([])
+  let mut ssl = "openssl"
+  let mut peer = @env.args().get(1)
+  match @env.get_env_var("RUNNER_OS") {
+    Some("macOS") => {
+      let root = @process.run("brew", ["--prefix", "openssl@3"], stdout=Collect)
+        .stdout_text()
+        .trim()
+        .to_owned()
+      env["OPENSSL_ROOT_DIR"] = root
+      ssl = root + "/bin/openssl"
+    }
+    Some("Windows") => {
+      let pkg = "openssl-3.5.10-hcddeb53_0"
+      download(
+        "https://conda.anaconda.org/conda-forge/win-64/" + pkg + ".conda",
+        dir + "/ssl.zip",
+        "9573f874b2873e225e42fff83afa3c37dadab6d4cdf7b511385dbcaef3248d61",
+      )
+      let tar = dir + "/pkg-" + pkg + ".tar"
+      for file in [dir + "/ssl.zip", tar + ".zst", tar] {
+        run("7z", ["x", "-y", file, "-o" + dir])
+      }
+      let root = base.strip_prefix("\\\\?\\").unwrap_or(base).to_owned() +
+        "\\Library"
+      env["OPENSSL_ROOT_DIR"] = root
+      ssl = root + "\\bin\\openssl.exe"
+    }
+    Some("Linux") => {
+      let file = dir + "/h2spec.tar.gz"
+      download(
+        "https://github.com/summerwind/h2spec/releases/download/v2.6.0/h2spec_linux_amd64.tar.gz",
+        file, "157ee0de702e01ad40e752dbf074b366027e550c8e7504f9450da2809e279318",
+      )
+      run("tar", ["-xzf", file, "-C", dir, "h2spec"])
+      peer = Some(base + "/h2spec")
+    }
+    _ => ()
+  }
+  run(ssl, ["version"])
+  let cert = dir + "/cert.pem"
+  let key = dir + "/key.pem"
+  let cn = dir + "/cn-only.pem"
+  let config = dir + "/empty.cnf"
+  @fs.write_text(config, "")
+  let req = [
+    "req", "-x509", "-config", config, "-days", "1", "-subj", "/CN=localhost",
+  ]
+  run(
+    ssl,
+    [
+      ..req, "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-noenc",
+      "-out", cert, "-keyout", key, "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1",
+    ],
+  )
+  run(ssl, [..req, "-out", cn, "-key", key])
+  issue(ssl, dir)
+  let args = [
+    "run", "interop", "--target", "native", "--release", "--deny-warn", "--", dir,
+  ]
+  if peer is Some(file) {
+    args.push(file)
+  }
+  run("moon", args, env~)
+}

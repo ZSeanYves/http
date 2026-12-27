@@ -1,6 +1,0 @@
-import {
-  "ZSeanYves/http/core/types",
-  "ZSeanYves/http/protocol/quic",
-  "ZSeanYves/http/runtime/transport",
-  "ZSeanYves/http/tests/support" @test_support,
-} for "test"

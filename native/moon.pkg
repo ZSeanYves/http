@@ -1,0 +1,23 @@
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/stream",
+  "ZSeanYves/http/internal/net",
+  "ZSeanYves/http/policy",
+  "ZSeanYves/http/h2",
+  "ZSeanYves/http/openssl",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/socket",
+}
+
+import {
+  "moonbitlang/core/test",
+} for "test"
+
+supported_targets = "+native"
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/async",
+    "moonbitlang/core/async/socket",
+  ],
+)

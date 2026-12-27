@@ -1,0 +1,74 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/policy"
+
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/stream",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub let direct : Options
+
+pub async fn fetch(async (String, @http.Url, @http.Headers, BytesView) -> @stream.Reply, String, @http.Url, headers? : @http.Headers, data? : BytesView, options? : Options, max_bytes? : Int32) -> Response
+
+// Errors
+
+// Types and methods
+type Cache
+pub fn Cache::Cache(max_entries? : Int32, max_bytes? : Int32) -> Self raise @http.HttpError
+pub fn Cache::clear(Self) -> Unit
+pub fn Cache::invalidate(Self, @http.Url) -> Unit
+pub fn Cache::length(Self) -> Int32
+pub fn Cache::lookup(Self, @http.Url, headers? : @http.Headers, now_s~ : Int64) -> Lookup raise @http.HttpError
+pub fn Cache::size_bytes(Self) -> Int32
+
+type CookieJar
+pub fn CookieJar::CookieJar(is_public_suffix? : (String) -> Bool, capacity? : Int32) -> Self raise @http.HttpError
+pub fn CookieJar::clear(Self) -> Unit
+pub fn CookieJar::header(Self, @http.Url, now_s~ : Int64, site? : Site, max_bytes? : Int32) -> @http.Field? raise @http.HttpError
+pub fn CookieJar::store(Self, @http.Url, @http.Headers, now_s~ : Int64, site? : Site) -> Unit
+
+pub struct Fill {
+  headers : @http.Headers
+  // private fields
+}
+pub fn Fill::complete(Self, @http.Response, Bytes, trailers? : @http.Headers, now_s~ : Int64) -> Response raise @http.HttpError
+pub fn Fill::if_error(Self, now_s~ : Int64) -> Response? raise @http.HttpError
+
+pub(all) enum Lookup {
+  Hit(Response)
+  Forward(Fill)
+}
+
+pub struct Options {
+  redirects : Int32
+  cross_origin : ((@http.Url, @http.Url) -> Bool)?
+  retries : Int32
+  retry_error : ((Error) -> Bool)?
+  max_delay_ms : Int32
+  cookies : CookieJar?
+  site : Site
+  cache : Cache?
+  decode : Bool
+}
+pub fn Options::Options(redirects? : Int32, cross_origin? : (@http.Url, @http.Url) -> Bool, retries? : Int32, retry_error? : (Error) -> Bool, max_delay_ms? : Int32, cookies? : CookieJar, site? : Site, cache? : Cache, decode? : Bool) -> Self raise @http.HttpError
+
+pub(all) struct Response {
+  url : @http.Url
+  head : @http.Response
+  data : Bytes
+  trailers : @http.Headers
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Site {
+  SameSite
+  SafeNavigation
+  CrossSite
+}
+
+// Type aliases
+pub type Send = async (String, @http.Url, @http.Headers, BytesView) -> @stream.Reply
+
+// Traits

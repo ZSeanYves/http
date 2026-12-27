@@ -1,0 +1,88 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/h2"
+
+import {
+  "ZSeanYves/http",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const CANCEL : Int32 = 8
+
+pub const COMPRESSION_ERROR : Int32 = 9
+
+pub const DEFAULT_FRAME_SIZE : Int32 = 16384
+
+pub const ENHANCE_YOUR_CALM : Int32 = 11
+
+pub const FLOW_CONTROL_ERROR : Int32 = 3
+
+pub const FRAME_SIZE_ERROR : Int32 = 6
+
+pub const INTERNAL_ERROR : Int32 = 2
+
+pub const PROTOCOL_ERROR : Int32 = 1
+
+pub const REFUSED_STREAM : Int32 = 7
+
+pub const STREAM_CLOSED : Int32 = 5
+
+pub let client_preface : Bytes
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror H2Error {
+  ConnectionError(Int32, String)
+  StreamError(Int32, Int32, String)
+}
+
+// Types and methods
+type Connection
+pub fn Connection::Connection(@http.Role, limits? : @http.Limits) -> Self
+pub fn Connection::active(Self) -> Int32
+pub fn Connection::can_open(Self) -> Bool
+pub fn Connection::data(Self, Int32, BytesView, end_stream? : Bool) -> (Int32, Bytes) raise @http.HttpError
+pub fn Connection::draining(Self) -> Bool
+pub fn Connection::goaway(Self, code? : Int32) -> Bytes
+pub fn Connection::has_settings(Self) -> Bool
+pub fn Connection::headers(Self, Int32, @http.Head, end_stream? : Bool) -> Bytes raise @http.HttpError
+pub fn Connection::in_headers(Self) -> Bool
+pub fn Connection::open(Self, @http.Request, end_stream? : Bool) -> (Int32, Bytes) raise @http.HttpError
+pub fn Connection::preface(Self) -> Bytes
+pub fn Connection::receive(Self, Frame) -> Step raise H2Error
+pub fn Connection::release(Self, Int32, Int32) -> Bytes raise @http.HttpError
+pub fn Connection::reset(Self, Int32, code? : Int32) -> Bytes
+
+pub(all) enum Event {
+  Headers(Int32, @http.Head, end_stream~ : Bool)
+  Data(Int32, BytesView, end_stream~ : Bool)
+  Reset(Int32, Int32)
+  Goaway(Int32, Int32)
+  PingAck(Bytes)
+  Settings
+  Window(Int32)
+}
+
+pub(all) struct Frame {
+  kind : Byte
+  flags : Byte
+  id : Int32
+  payload : BytesView
+}
+pub fn Frame::encode(Self) -> Bytes raise @http.HttpError
+
+type FrameDecoder
+pub fn FrameDecoder::FrameDecoder(max_size? : Int32) -> Self
+pub fn FrameDecoder::feed(Self, BytesView) -> Unit raise @http.HttpError
+pub fn FrameDecoder::finish(Self) -> Unit raise @http.HttpError
+pub fn FrameDecoder::next(Self) -> Frame? raise H2Error
+pub fn FrameDecoder::partial(Self) -> Bool
+
+pub(all) struct Step {
+  reply : Bytes
+  event : Event?
+}
+
+// Type aliases
+
+// Traits

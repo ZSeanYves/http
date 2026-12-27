@@ -1,0 +1,134 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub let defaults : Limits
+
+pub fn format_date(Int64) -> String raise HttpError
+
+pub fn is_field_value(BytesView) -> Bool
+
+pub fn is_token(String) -> Bool
+
+pub fn is_token_byte(Byte) -> Bool
+
+pub fn parse_date(StringView, now_s~ : Int64) -> Int64?
+
+pub fn payload(String, Int32) -> Payload raise HttpError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror HttpError {
+  Invalid(String)
+  Incomplete(String)
+  Limit(String)
+  State(String)
+  Unsupported(String)
+}
+
+// Types and methods
+#derive(Eq)
+pub struct Field {
+  name : String
+  value : Bytes
+  sensitive : Bool
+}
+pub fn Field::Field(String, Bytes, sensitive? : Bool) -> Self raise HttpError
+
+pub(all) enum Head {
+  RequestHead(Request)
+  ResponseHead(Response)
+  Trailers(Headers)
+}
+
+type Headers
+pub fn Headers::Headers() -> Self
+pub fn Headers::add(Self, String, String, sensitive? : Bool) -> Unit raise HttpError
+pub fn Headers::all(Self, String) -> Array[Bytes]
+pub fn Headers::append(Self, Field) -> Unit
+pub fn Headers::content_length(Self) -> Int64? raise HttpError
+pub fn Headers::copy(Self) -> Self
+pub fn Headers::fields(Self) -> ArrayView[Field]
+pub fn Headers::get(Self, String) -> Bytes?
+pub fn Headers::has_token(Self, String, String) -> Bool
+pub fn Headers::length(Self) -> Int32
+pub fn Headers::of(ArrayView[(String, String)]) -> Self raise HttpError
+pub fn Headers::remove(Self, String) -> Unit
+pub fn Headers::set(Self, String, String, sensitive? : Bool) -> Unit raise HttpError
+pub fn Headers::text(Self, String) -> String?
+pub fn Headers::validate_trailers(Self) -> Unit raise HttpError
+
+#derive(@debug.Debug)
+pub struct Limits {
+  line_bytes : Int32
+  header_bytes : Int32
+  fields : Int32
+  body_bytes : Int64
+  streams : Int32
+  http3_requests : Int32
+}
+pub fn Limits::Limits(line_bytes? : Int32, header_bytes? : Int32, fields? : Int32, body_bytes? : Int64, streams? : Int32, http3_requests? : Int32) -> Self raise HttpError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Payload {
+  Content
+  Metadata
+  ZeroLength
+  Empty
+  Tunnel
+}
+pub fn Payload::validate_length(Self, Int64?) -> Unit raise HttpError
+
+pub(all) struct Request {
+  meth : String
+  target : String
+  headers : Headers
+  scheme : String
+  version : Version
+}
+pub fn Request::Request(String, String, headers? : Headers, scheme? : String, version? : Version) -> Self
+pub fn Request::validate(Self) -> Unit raise HttpError
+
+pub(all) struct Response {
+  status : Int32
+  headers : Headers
+  version : Version
+}
+pub fn Response::Response(Int32, headers? : Headers, version? : Version) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Role {
+  Client
+  Server
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct Url {
+  scheme : String
+  host : String
+  port : UInt16
+  authority : String
+  target : String
+}
+pub fn Url::parse(StringView) -> Self raise HttpError
+pub fn Url::request(Self, String, headers? : Headers, version? : Version) -> Request raise HttpError
+pub fn Url::resolve(Self, StringView) -> Self raise HttpError
+pub fn Url::same_origin(Self, Self) -> Bool
+pub fn Url::to_string(Self) -> String
+pub impl Show for Url
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Version {
+  Http10
+  Http11
+  Http2
+  Http3
+}
+
+// Type aliases
+
+// Traits

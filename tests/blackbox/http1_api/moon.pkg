@@ -1,5 +1,0 @@
-import {
-  "moonbitlang/core/encoding/utf8",
-  "ZSeanYves/http/core/types",
-  "ZSeanYves/http/protocol/http1",
-} for "test"

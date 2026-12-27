@@ -1,0 +1,18 @@
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/stream",
+  "ZSeanYves/http/internal/net",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "+native"
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/async",
+    "moonbitlang/core/async/socket",
+  ],
+  "native-stub": [ "context.c", "revocation.c", "tls.c", "quic.c" ],
+)

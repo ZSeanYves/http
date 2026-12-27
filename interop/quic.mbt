@@ -1,0 +1,32 @@
+///|
+async fn check_quic(cert_file : String, key_file : String) -> Unit {
+  let srv = @openssl.Context::server(cert_file~, key_file~, protocol=Http3)
+  let client = @openssl.Context::client(ca_file=cert_file, protocol=Http3)
+  @async.with_task_group(g => {
+    let udp = @socket.UdpServer(@socket.Addr::parse("127.0.0.1:0"))
+    let listener = srv.listen_quic(g, udp)
+    defer listener.close()
+    let worker = g.spawn(() => {
+      let open_peer = listener.accept()
+      let server = open_peer()
+      defer (server.close)(0x100)
+      let channel = (server.accept_stream)()
+      defer (channel.io.close)()
+      assert_eq((channel.io.read)(), Some(b"request"))
+      assert_true((channel.io.read)() is None)
+      (channel.io.write)(b"response")
+      (channel.finish)()
+      @async.sleep(100)
+    })
+    let connection = client.connect_quic(g, udp.local_addr(), host="localhost")
+    defer (connection.close)(0x100)
+    let channel = (connection.open_stream)(false)
+    defer (channel.io.close)()
+    (channel.io.write)(b"request")
+    (channel.finish)()
+    assert_eq((channel.io.read)(), Some(b"response"))
+    assert_true((channel.io.read)() is None)
+    worker.wait()
+  })
+  println("QUIC authenticated bidirectional stream and FIN passed")
+}

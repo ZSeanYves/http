@@ -1,7 +1,0 @@
-import {
-  "ZSeanYves/http/internal/http_fields",
-  "moonbitlang/core/debug",
-  "moonbitlang/core/encoding/utf8",
-  "ZSeanYves/http/core/codec",
-  "ZSeanYves/http/core/types",
-}

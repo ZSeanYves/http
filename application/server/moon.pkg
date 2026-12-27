@@ -1,9 +1,0 @@
-import {
-  "moonbitlang/core/async",
-  "moonbitlang/core/debug",
-  "ZSeanYves/http/runtime/transport",
-}
-
-options(
-  "allow-experimental-packages": [ "moonbitlang/core/async" ],
-)

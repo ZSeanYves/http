@@ -1,0 +1,28 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/content"
+
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/stream",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decode(@stream.Body, Coding, max_output_bytes? : Int64) -> @stream.Body raise @http.HttpError
+
+pub fn decode_reply(@stream.Reply, String, max_output_bytes? : Int64) -> @stream.Reply raise @http.HttpError
+
+pub fn encode(@stream.Body, Coding) -> @stream.Body
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Coding {
+  Gzip
+  Deflate
+}
+
+// Type aliases
+
+// Traits

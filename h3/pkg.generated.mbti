@@ -1,0 +1,99 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/h3"
+
+import {
+  "ZSeanYves/http",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const CLOSED_CRITICAL_STREAM : Int32 = 0x104
+
+pub const EXCESSIVE_LOAD : Int32 = 0x107
+
+pub const FRAME_ERROR : Int32 = 0x106
+
+pub const FRAME_UNEXPECTED : Int32 = 0x105
+
+pub const GENERAL_PROTOCOL_ERROR : Int32 = 0x101
+
+pub const ID_ERROR : Int32 = 0x108
+
+pub const INTERNAL_ERROR : Int32 = 0x102
+
+pub const MESSAGE_ERROR : Int32 = 0x10e
+
+pub const MISSING_SETTINGS : Int32 = 0x10a
+
+pub const NO_ERROR : Int32 = 0x100
+
+pub const QPACK_DECODER_STREAM_ERROR : Int32 = 0x202
+
+pub const QPACK_DECOMPRESSION_FAILED : Int32 = 0x200
+
+pub const QPACK_ENCODER_STREAM_ERROR : Int32 = 0x201
+
+pub const REQUEST_CANCELLED : Int32 = 0x10c
+
+pub const REQUEST_INCOMPLETE : Int32 = 0x10d
+
+pub const REQUEST_REJECTED : Int32 = 0x10b
+
+pub const SETTINGS_ERROR : Int32 = 0x109
+
+pub const STREAM_CREATION_ERROR : Int32 = 0x103
+
+pub fn frame(Int64, BytesView) -> Bytes raise @http.HttpError
+
+pub fn read_varint(BytesView) -> (Int64, Int32)?
+
+pub fn varint(Int64) -> Bytes raise @http.HttpError
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror H3Error {
+  ConnectionError(Int32, String)
+  StreamError(Int32, String)
+}
+
+// Types and methods
+type Connection
+pub fn Connection::Connection(@http.Role, limits? : @http.Limits) -> Self
+pub fn Connection::control(Self) -> Bytes
+pub fn Connection::goaway(Self, Int64) -> Bytes raise @http.HttpError
+pub fn Connection::has_settings(Self) -> Bool
+pub fn Connection::peer_goaway(Self) -> Int64?
+pub fn Connection::request(Self, Int64) -> Stream raise H3Error
+pub fn Connection::unidirectional(Self, Int64) -> UniStream raise H3Error
+
+pub(all) enum Event {
+  Headers(@http.Head)
+  Data(BytesView)
+}
+
+pub(all) struct Frame {
+  kind : Int64
+  payload : BytesView
+}
+
+type FrameDecoder
+pub fn FrameDecoder::FrameDecoder(limits? : @http.Limits) -> Self
+pub fn FrameDecoder::feed(Self, BytesView) -> Unit raise H3Error
+pub fn FrameDecoder::finish(Self) -> Unit raise H3Error
+pub fn FrameDecoder::next(Self) -> Frame? raise H3Error
+
+type Stream
+pub fn Stream::data(Self, BytesView) -> Bytes raise @http.HttpError
+pub fn Stream::feed(Self, BytesView) -> Unit raise H3Error
+pub fn Stream::finish_receive(Self) -> Unit raise H3Error
+pub fn Stream::finish_send(Self) -> Unit raise @http.HttpError
+pub fn Stream::headers(Self, @http.Head) -> Bytes raise @http.HttpError
+pub fn Stream::next(Self) -> Event? raise H3Error
+
+type UniStream
+pub fn UniStream::finish(Self) -> Unit raise H3Error
+pub fn UniStream::receive(Self, BytesView) -> Unit raise H3Error
+
+// Type aliases
+
+// Traits

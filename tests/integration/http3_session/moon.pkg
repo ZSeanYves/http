@@ -1,5 +1,0 @@
-import {
-  "ZSeanYves/http/core/types",
-  "ZSeanYves/http/protocol/http3",
-  "ZSeanYves/http/protocol/quic",
-} for "test"

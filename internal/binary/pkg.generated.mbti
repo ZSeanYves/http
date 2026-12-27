@@ -1,0 +1,46 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/internal/binary"
+
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/pack",
+}
+
+// Values
+pub fn decode(ArrayView[@pack.Field], @http.Version) -> @http.Head raise @http.HttpError
+
+pub fn encode(@http.Head, Int64) -> Array[@pack.Field] raise @http.HttpError
+
+// Errors
+
+// Types and methods
+pub struct Input {
+  mut input : BytesView
+  // private fields
+}
+pub fn Input::Input() -> Self
+pub fn Input::first(Self) -> Byte
+pub fn Input::fragmented(Self) -> Bool
+pub fn Input::supply(Self, BytesView) -> Unit
+pub fn Input::take(Self, Int32) -> BytesView?
+
+pub(all) struct Message {
+  phase : Phase
+  left : Int64
+}
+pub fn Message::Message(Int64) -> Self
+pub fn Message::data(Self, Int32) -> Self raise @http.HttpError
+pub fn Message::finish(Self) -> Self raise @http.HttpError
+pub fn Message::head(Self, @http.Head, String?) -> Self raise @http.HttpError
+
+#derive(Eq)
+pub(all) enum Phase {
+  Awaiting
+  Content(Int64?)
+  Sealed
+  Finished
+}
+
+// Type aliases
+
+// Traits

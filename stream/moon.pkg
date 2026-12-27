@@ -1,0 +1,18 @@
+import {
+  "ZSeanYves/http",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/ascii",
+  "ZSeanYves/http/h1",
+  "ZSeanYves/http/h2",
+  "ZSeanYves/http/h3",
+  "moonbitlang/core/async",
+}
+
+#cfg(not(target="wasm-gc"))
+import {
+  "moonbitlang/core/test",
+} for "test"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)

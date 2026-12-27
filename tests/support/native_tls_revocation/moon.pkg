@@ -1,9 +1,0 @@
-import {
-  "ZSeanYves/http/internal/packet_crypto",
-}
-
-supported_targets = "+native"
-
-options(
-  "native-stub": [ "revocation_test_stub.c" ],
-)

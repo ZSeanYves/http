@@ -1,0 +1,17 @@
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/pack",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+}
+
+supported_targets = "+native"
+
+pkgtype(kind: "executable")
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async/fs" ],
+)

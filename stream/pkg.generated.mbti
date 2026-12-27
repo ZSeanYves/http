@@ -1,0 +1,94 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/stream"
+
+import {
+  "ZSeanYves/http",
+  "moonbitlang/core/async",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn http1(Duplex, version? : @http.Version, limits? : @http.Limits) -> Client raise @http.HttpError
+
+pub async fn http2(@async.TaskGroup, Duplex, limits? : @http.Limits, frame_timeout_ms? : Int32) -> Client
+
+pub async fn http3(@async.TaskGroup, Quic, limits? : @http.Limits, control_timeout_ms? : Int32) -> Client
+
+pub async fn serve_http1(Duplex, async (Incoming) -> Reply, secure? : Bool, initial? : BytesView, limits? : @http.Limits, header_timeout_ms? : Int32, request_timeout_ms? : Int32, shutdown? : async () -> Unit) -> Unit
+
+pub async fn serve_http2(Duplex, async (Incoming) -> Reply, initial? : BytesView, limits? : @http.Limits, idle_timeout_ms? : Int32, frame_timeout_ms? : Int32, request_timeout_ms? : Int32, shutdown? : async () -> Unit) -> Unit
+
+pub async fn serve_http3(Quic, async (Incoming) -> Reply, limits? : @http.Limits, control_timeout_ms? : Int32, request_timeout_ms? : Int32, shutdown? : async () -> Unit) -> Unit
+
+// Errors
+
+// Types and methods
+pub struct Body {
+  length : Int64?
+  // private fields
+}
+pub fn Body::Body(async () -> Part, length? : Int64, cancel? : () -> Unit) -> Self
+pub fn Body::bytes(BytesView) -> Self
+pub fn Body::cancel(Self) -> Unit
+pub async fn Body::collect(Self, max_bytes? : Int32) -> Bytes
+pub fn Body::empty() -> Self
+pub fn Body::finished(Self) -> Bool
+pub async fn Body::read(Self) -> BytesView?
+pub fn Body::trailers(Self) -> @http.Headers raise @http.HttpError
+
+pub struct Client {
+  version : @http.Version
+  // private fields
+}
+pub fn Client::close(Self) -> Unit
+pub async fn Client::send(Self, @http.Request, body? : Body) -> Reply
+pub fn Client::status(Self) -> Status
+
+pub(all) struct Duplex {
+  read : async () -> Bytes?
+  write : async (BytesView) -> Unit
+  close : () -> Unit
+}
+
+pub(all) struct Incoming {
+  head : @http.Request
+  body : Body
+}
+
+pub(all) enum Part {
+  Chunk(BytesView)
+  End(@http.Headers)
+}
+
+pub(all) struct Quic {
+  open_stream : async (Bool) -> QuicStream
+  accept_stream : async () -> QuicStream
+  drain : (async (Int32) -> Unit)?
+  close : (Int32) -> Unit
+}
+
+pub(all) struct QuicStream {
+  id : Int64
+  io : Duplex
+  finish : async () -> Unit
+  reset : (Int32) -> Unit
+}
+
+pub(all) struct Reply {
+  head : @http.Response
+  body : Body
+}
+pub fn Reply::Reply(Int32, data? : BytesView, headers? : @http.Headers) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Available
+  Busy
+  Draining
+  Closed
+}
+
+// Type aliases
+pub type Handler = async (Incoming) -> Reply
+
+// Traits

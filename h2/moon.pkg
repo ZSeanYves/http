@@ -1,0 +1,10 @@
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/pack",
+  "ZSeanYves/http/internal/binary",
+  "moonbitlang/core/buffer",
+}
+
+import {
+  "moonbitlang/core/test",
+} for "test"

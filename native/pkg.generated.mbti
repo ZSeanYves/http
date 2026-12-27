@@ -1,0 +1,39 @@
+// Generated file, DON'T EDIT IT
+package "ZSeanYves/http/native"
+
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/openssl",
+  "ZSeanYves/http/policy",
+  "ZSeanYves/http/stream",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/socket",
+}
+
+// Values
+pub async fn get(StringView, max_bytes? : Int32) -> @policy.Response
+
+pub fn tcp(@socket.Tcp) -> @stream.Duplex
+
+// Errors
+
+// Types and methods
+type Client
+pub fn Client::Client(@async.TaskGroup, tls? : @openssl.Context, cleartext? : @http.Version, policy? : (@http.Url, @socket.Addr) -> Unit raise, limits? : @http.Limits, max_connections? : Int32, connect_timeout_ms? : Int32, idle_timeout_ms? : Int32, timeout_ms? : Int32) -> Self raise @http.HttpError
+pub fn Client::close(Self) -> Unit
+pub fn Client::connections(Self) -> Int32
+pub async fn Client::fetch(Self, String, StringView, headers? : @http.Headers, data? : BytesView, max_bytes? : Int32, options? : @policy.Options) -> @policy.Response
+pub async fn Client::request(Self, String, @http.Url, headers? : @http.Headers, body? : @stream.Body) -> @stream.Reply
+
+type Server
+pub fn Server::address(Self) -> @socket.Addr
+pub async fn Server::listen(@socket.Addr, tls? : @openssl.Context, http2_only? : Bool, max_connections? : Int32, limits? : @http.Limits, handshake_timeout_ms? : Int32, request_timeout_ms? : Int32, grace_ms? : Int32, on_error? : (Error) -> Unit) -> Self
+pub async fn Server::run(Self, async (@stream.Incoming) -> @stream.Reply) -> Unit
+pub fn Server::stop(Self) -> Unit
+
+// Type aliases
+pub type AddressPolicy = (@http.Url, @socket.Addr) -> Unit raise
+
+pub using @policy {type Response}
+
+// Traits

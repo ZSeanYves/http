@@ -1,0 +1,85 @@
+name: HTTP
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: http-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hustcer/setup-moonbit@618b32d610fecdbe9069cefcc01b7bcdb03ede29 # v1.26
+        with:
+          version: 1.0.0-rc3+59b6157b9
+          core-version: 1.0.0-rc3+59b6157b9
+      - run: moon version --all
+      - name: Install OpenSSL development headers
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y libssl-dev
+      - name: Verify OpenSSL ABI and native code
+        if: runner.os == 'Linux'
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -fsyntax-only -isystem "$HOME/.moon/include" interop/abi.c
+          cc -std=c11 -Wall -Wextra -Werror -fsyntax-only -isystem "$HOME/.moon/include" internal/net/errors.c openssl/context.c openssl/quic.c openssl/revocation.c openssl/tls.c
+      - name: Check the portable packages and public interfaces
+        if: runner.os == 'Linux'
+        run: |
+          moon fmt --check
+          moon fmt --check interop/check.mbtx
+          moon check --target all --deny-warn
+          moon info --target all
+          git diff --exit-code
+          moon doc --frozen
+          moon build --target all --deny-warn
+          moon test --target all --deny-warn
+      - name: Check the native packages
+        if: runner.os != 'Linux'
+        run: |
+          moon check --target native --deny-warn
+          moon test --target native --deny-warn
+      - name: Exercise optimized native code
+        run: moon test --target native --release --deny-warn
+      - name: Install OpenSSL 3 on macOS
+        if: runner.os == 'macOS'
+        run: brew install openssl@3
+      - name: Verify TLS, QUIC, HTTP/3 and HTTP/2 peers
+        run: moon run interop/check.mbtx --deny-warn
+      - name: Fetch HPACK stories
+        if: runner.os == 'Linux'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          repository: http2jp/hpack-test-case
+          ref: 8a1406e7d14bfcb6c046021f13cc15cfb162726d
+          path: _build/hpack
+      - name: Fetch QPACK interop streams
+        if: runner.os == 'Linux'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          repository: qpackers/qifs
+          ref: da52cd936b3e34dac7ac12aa8066fc57676af106
+          path: _build/qifs
+      - name: Verify field compression against the external corpora
+        if: runner.os == 'Linux'
+        run: |
+          moon run interop/corpus --target native --release --deny-warn -- hpack _build/hpack
+          moon run interop/corpus --target native --release --deny-warn -- qpack _build/qifs

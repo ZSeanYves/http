@@ -1,0 +1,13 @@
+import {
+  "ZSeanYves/http",
+  "ZSeanYves/http/internal/params",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/crypto/subtle",
+}
+
+import {
+  "moonbitlang/core/test",
+} for "test"
