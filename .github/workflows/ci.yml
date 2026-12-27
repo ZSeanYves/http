@@ -41,7 +41,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           cc -std=c11 -Wall -Wextra -Werror -fsyntax-only -isystem "$HOME/.moon/include" interop/abi.c
-          cc -std=c11 -Wall -Wextra -Werror -fsyntax-only -isystem "$HOME/.moon/include" internal/net/errors.c openssl/context.c openssl/quic.c openssl/revocation.c openssl/tls.c
+          cc -std=c11 -Wall -Wextra -Werror -fsyntax-only -isystem "$HOME/.moon/include" internal/net/socket.c openssl/context.c openssl/quic.c openssl/revocation.c openssl/tls.c
       - name: Check the portable packages and public interfaces
         if: runner.os == 'Linux'
         run: |
@@ -55,9 +55,10 @@ jobs:
           moon test --target all --deny-warn
       - name: Check the native packages
         if: runner.os != 'Linux'
-        run: |
-          moon check --target native --deny-warn
-          moon test --target native --deny-warn
+        run: moon check --target native --deny-warn
+      - name: Test the native packages
+        if: runner.os != 'Linux'
+        run: moon test --target native --deny-warn --verbose
       - name: Exercise optimized native code
         run: moon test --target native --release --deny-warn
       - name: Install OpenSSL 3 on macOS

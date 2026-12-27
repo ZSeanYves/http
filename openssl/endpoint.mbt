@@ -31,13 +31,10 @@ fn Endpoint::stop(self : Endpoint) -> Unit {
     return
   }
   self.closed = true
-  // Closing a socket detaches it from the event loop. Cancel any outstanding
-  // receive before detaching so no suspended task outlives this endpoint.
   for task in self.workers {
     task.cancel()
   }
   self.workers.clear()
-  self.socket.close()
   close(self.root)
   self.notify(all=true)
   self.output.broadcast()
@@ -203,11 +200,21 @@ fn pump(
     closing: false,
     failure: None,
   }
-  for run in [Endpoint::receive, Endpoint::transmit] {
+  let workers = [Endpoint::receive, Endpoint::transmit]
+  let mut active = workers.length()
+  for run in workers {
     ep.workers.push(
       group.spawn(
         () => {
-          defer ep.stop()
+          defer {
+            ep.stop()
+            // Cancelling a worker only requests cancellation. Keep the
+            // socket registered until the OS has completed both operations.
+            active -= 1
+            if active == 0 {
+              socket.close()
+            }
+          }
           run(ep) catch {
             e => if !ep.closed { ep.failure = Some(e) }
           }

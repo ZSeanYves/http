@@ -1,10 +1,48 @@
 ///|
-/// Transfer a connected TCP socket into a host transport.
+/// Transfer a connected TCP socket into a host transport. Close through
+/// the returned transport so outstanding reads and writes can unwind.
 pub fn tcp(sock : @socket.Tcp) -> @stream.Duplex {
+  let mut closed = false
+  let mut reading = false
+  let mut writing = false
+  fn release() {
+    if closed && !reading && !writing {
+      sock.close()
+    }
+  }
   {
-    read: () => sock.read(),
-    write: b => sock.write(b),
-    close: () => sock.close(),
+    read: () => {
+      if closed || reading {
+        raise @http.State("TCP read unavailable")
+      }
+      reading = true
+      defer {
+        reading = false
+        release()
+      }
+      sock.read()
+    },
+    write: b => {
+      if closed || writing {
+        raise @http.State("TCP write unavailable")
+      }
+      writing = true
+      defer {
+        writing = false
+        release()
+      }
+      sock.write(b)
+    },
+    close: () => {
+      if !closed {
+        closed = true
+        if reading || writing {
+          @net.interrupt_tcp(sock.fd())
+        } else {
+          release()
+        }
+      }
+    },
   }
 }
 
@@ -48,8 +86,8 @@ async fn Client::connect(self : Client, url : @http.Url) -> @stream.Client {
   } else {
     @socket.Tcp::connect(resolve(url, self.policy))
   }
-  errdefer socket.close()
   let transport = tcp(socket)
+  errdefer (transport.close)()
   let (version, io) = if tls is Some(ctx) {
     let session = ctx.handshake(transport, host=url.host)
     (session.version, session.io)

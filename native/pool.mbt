@@ -201,8 +201,8 @@ async fn Client::acquire(self : Client, url : @http.Url) -> Slot {
 }
 
 ///|
-/// A socket close can detach a pending read without waking the reader.
-/// Give every active operation a cancellation path independent of the socket.
+/// Closing the pool also cancels operations that have no socket yet,
+/// such as name resolution and requests waiting for a slot.
 async fn[T] Client::bounded(self : Client, work : async () -> T) -> T {
   if self.closed {
     raise @http.State("client closed")

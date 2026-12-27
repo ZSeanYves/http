@@ -3,10 +3,13 @@ package "ZSeanYves/http/internal/net"
 
 import {
   "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/types",
 }
 
 // Values
 pub async fn accept(@socket.TcpServer, (Error) -> Unit) -> @socket.Tcp
+
+pub fn interrupt_tcp(@types.Fd) -> Unit
 
 pub fn packet_lost(Error) -> Bool
 

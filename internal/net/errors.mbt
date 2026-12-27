@@ -1,4 +1,8 @@
 ///|
+#borrow(fd)
+pub extern "c" fn interrupt_tcp(fd : @types.Fd) -> Unit = "zhttp_interrupt_tcp"
+
+///|
 extern "c" fn transient(code : Int32, accepting : Bool) -> Bool = "zhttp_transient_socket_error"
 
 ///|

@@ -4,6 +4,45 @@ async fn listen() -> @native.Server {
 }
 
 ///|
+async test "TCP close wakes both directions without peer activity or task cancellation" {
+  @async.with_timeout(5000, () => {
+    @async.with_task_group(g => {
+      let listener = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+      defer listener.close()
+      let outbound = g.spawn(() => @socket.Tcp::connect(listener.local_addr()))
+      let silent = listener.accept()
+      defer silent.close()
+      let io = @native.tcp(outbound.wait())
+      defer (io.close)()
+      let started = @async.Queue(kind=Blocking(2))
+      let reader = g.spawn(() => {
+        started.put(())
+        let result = (io.read)() catch { _ => None }
+        assert_true(result is None)
+      })
+      let writer = g.spawn(() => {
+        let block = Bytes::make(65536, b'x')
+        started.put(())
+        for ;; {
+          (io.write)(block) catch {
+            _ => return
+          }
+        }
+      })
+      started.get()
+      started.get()
+      @async.sleep(20)
+      (io.close)()
+      (io.close)()
+      reader.wait()
+      writer.wait()
+      @test.assert_raise_async(() => (io.read)())
+      @test.assert_raise_async(() => (io.write)(b"late"))
+    })
+  })
+}
+
+///|
 async test "connection limits cover outstanding bodies, cancellation and origin eviction" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(g => {

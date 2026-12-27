@@ -194,7 +194,7 @@ async fn check_recovery(cert_file : String, key_file : String) -> Unit {
     })
     let origin = server.address()
     let relay = @socket.UdpServer(@socket.Addr::parse("127.0.0.1:0"))
-    defer relay.close()
+    g.add_defer(() => relay.close())
     let mut dropped = 0
     let mut reordered = 0
     let mut duplicated = 0

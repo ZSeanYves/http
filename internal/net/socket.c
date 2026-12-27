@@ -6,6 +6,20 @@
 #include <windows.h>
 #else
 #include <errno.h>
+#include <sys/socket.h>
+#endif
+
+/* Interrupt both directions without unregistering the socket. IOCP still
+ * needs the original HANDLE to deliver the completion of each operation. */
+#ifdef _WIN32
+MOONBIT_FFI_EXPORT void zhttp_interrupt_tcp(HANDLE fd) {
+  shutdown((SOCKET)fd, SD_BOTH);
+  CancelIoEx(fd, NULL);
+}
+#else
+MOONBIT_FFI_EXPORT void zhttp_interrupt_tcp(int32_t fd) {
+  shutdown(fd, SHUT_RDWR);
+}
 #endif
 
 /* accept() can return a network error from the pending peer. A shared

@@ -151,6 +151,8 @@ Native、Wasm、Wasm-GC、JS 共用同步编解码器。异步驱动在 Native�
 
 Native 监听器参考 [Go HTTP 服务端](https://go.dev/src/net/http/server.go#L3574) 的做法，接受连接遇到临时错误时退避重试。UDP 套接字可能在后续操作中报告之前数据报的错误，详见 [Windows 文档](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-recvfrom)。单个对端的网络错误不会导致共享的 QUIC 监听器关闭。
 
+将 TCP 套接字交给 `@native.tcp` 后，请通过返回的 `Duplex` 关闭连接。参考 [Go 在 Windows 上的处理方式](https://go.dev/src/internal/poll/fd_windows.go#L573)，适配器先中断读写，再释放描述符。[CancelIoEx](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelioex) 返回时，取消过程可能还没完成，因此适配器会等到最后一个读写操作退出才从事件循环移除套接字。
+
 HTTP/3 连接驱动采用静态表和字面量，动态表容量为零。这样可以避免字段区等待另一条流的更新，代价是部分请求头压缩率降低。独立 QPACK 编解码器支持动态表。连接达到累计请求上限时会轮换，限制 [OpenSSL 流状态](https://github.com/openssl/openssl/blob/openssl-3.6.3/ssl/quic/quic_stream_map.c#L292-L312) 的存续时间。GOAWAY 后停止接收新请求，等待已有响应读完。QUIC 层的确认只表示传输层已收到数据。
 
 HTTP/3 允许在收到[对端 SETTINGS](https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1) 前处理请求。控制流建立、等待 SETTINGS 和写入 GOAWAY 三个操作各自受 `control_timeout_ms` 限制，默认 15 秒。Native 使用配置的连接或握手超时。

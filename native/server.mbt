@@ -131,8 +131,8 @@ async fn Server::serve_tcp(
   sock : @socket.Tcp,
   handler : @stream.Handler,
 ) -> Unit {
-  defer sock.close()
   let raw = tcp(sock)
+  defer (raw.close)()
   let mut tls : @openssl.Tls? = None
   let (version, io, initial) = match self.tls {
     None if self.prior_knowledge => (@http.Http2, raw, b"")
