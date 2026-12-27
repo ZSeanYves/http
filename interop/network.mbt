@@ -198,55 +198,57 @@ async fn check_recovery(cert_file : String, key_file : String) -> Unit {
     let mut dropped = 0
     let mut reordered = 0
     let mut duplicated = 0
-    g.spawn_bg(
-      () => {
-        let mut client = None
-        let mut pending : (Bytes, @socket.Addr)? = None
-        let mut i = 0
-        for ;; {
-          let (packet, addr) = relay.recv(max_len=65535)
-          let dest = if addr == origin {
-            guard client is Some(peer) else { continue }
-            peer
-          } else {
-            client = Some(addr)
-            origin
-          }
-          i += 1
-          if i == 1 || i % 43 == 0 {
-            dropped += 1
-            continue
-          }
-          if i % 23 == 0 && pending is None {
-            pending = Some((packet, dest))
-            continue
-          }
-          relay.send(packet, dest)
-          if i % 31 == 0 {
-            duplicated += 1
-            relay.send(packet, dest)
-          }
-          if pending is Some((earlier, target)) {
-            reordered += 1
-            pending = None
-            relay.send(earlier, target)
-          }
+    async fn forward() {
+      let mut client = None
+      let mut pending : (Bytes, @socket.Addr)? = None
+      let mut i = 0
+      for ;; {
+        let (packet, addr) = relay.recv(max_len=65535)
+        let dest = if addr == origin {
+          guard client is Some(peer) else { continue }
+          peer
+        } else {
+          client = Some(addr)
+          origin
         }
-      },
-      no_wait=true,
-    )
+        i += 1
+        if i == 1 || i % 43 == 0 {
+          dropped += 1
+          continue
+        }
+        if i % 23 == 0 && pending is None {
+          pending = Some((packet, dest))
+          continue
+        }
+        relay.send(packet, dest)
+        if i % 31 == 0 {
+          duplicated += 1
+          relay.send(packet, dest)
+        }
+        if pending is Some((earlier, target)) {
+          reordered += 1
+          pending = None
+          relay.send(earlier, target)
+        }
+      }
+    }
     let pool = @native.Client(
       g,
       tls=@openssl.Context::client(ca_file=cert_file, protocol=Http3),
       max_connections=1,
     )
     defer pool.close()
-    let url = "https://\{relay.local_addr()}/echo"
-    let data = Bytes::makei(196791, i => (i * i / 43).to_byte())
-    let r = pool.fetch("POST", url, data~)
-    assert_true(r.data == data)
-    assert_true(dropped > 1 && reordered > 0 && duplicated > 0)
-    assert_eq(pool.fetch("POST", url, data=b"again").data, b"again")
+    // Stop forwarding while both destinations still exist. Otherwise a
+    // late ACK to a closed port can fail the relay's next receive on Windows.
+    @async.with_task_group(route => {
+      route.spawn_bg(forward, no_wait=true)
+      let url = "https://\{relay.local_addr()}/echo"
+      let data = Bytes::makei(196791, i => (i * i / 43).to_byte())
+      let r = pool.fetch("POST", url, data~)
+      assert_true(r.data == data)
+      assert_true(dropped > 1 && reordered > 0 && duplicated > 0)
+      assert_eq(pool.fetch("POST", url, data=b"again").data, b"again")
+    })
     println(
       "HTTP/3 recovery passed with \{dropped} dropped, \{reordered} reordered and \{duplicated} duplicated datagrams",
     )
