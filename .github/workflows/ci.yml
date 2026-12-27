@@ -26,6 +26,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install unzip for setup-moonbit
+        if: runner.os == 'Windows'
+        run: choco install unzip --yes --no-progress
       - uses: hustcer/setup-moonbit@618b32d610fecdbe9069cefcc01b7bcdb03ede29 # v1.26
         with:
           version: 1.0.0-rc3+59b6157b9
